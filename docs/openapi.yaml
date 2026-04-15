@@ -1,0 +1,104 @@
+openapi: "3.0.3"
+info:
+  title: Todo App API
+  version: "1.0.0"
+  description: claude-task-viewer 動作確認用 Todo アプリ API
+
+paths:
+  /api/todos:
+    get:
+      summary: Todo一覧取得
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, active, completed]
+            default: all
+      responses:
+        "200":
+          description: Todo一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Todo"
+    post:
+      summary: Todo新規作成
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+      responses:
+        "201":
+          description: 作成されたTodo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+        "400":
+          description: バリデーションエラー
+
+  /api/todos/{id}:
+    patch:
+      summary: Todo更新
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                completed:
+                  type: boolean
+      responses:
+        "200":
+          description: 更新されたTodo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Todo"
+        "404":
+          description: Todo未検出
+    delete:
+      summary: Todo削除
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: 削除成功
+        "404":
+          description: Todo未検出
+
+components:
+  schemas:
+    Todo:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        completed:
+          type: integer
+          enum: [0, 1]
+        created_at:
+          type: string
